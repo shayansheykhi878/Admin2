@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>zood admin</title>
+  <style>
+    :root{
+      --bg-1: #fbf7f2;
+      --bg-2: #fff6eb;
+      --panel: #fffdf9;
+      --muted: #6f584e;
+      --accent: #ff6a3d;
+      --accent-2: #f5c27a;
+      --radius-lg: 18px;
+      --shadow-lg: 0 26px 60px rgba(20,20,20,0.06);
+      --shadow-sm: 0 8px 26px rgba(20,20,20,0.06);
+      --danger: #e75b4b;
+      --transition: 220ms cubic-bezier(.2,.9,.3,1);
+    }
+    [data-theme="dark"]{
+      --bg-1:#07131a; --bg-2:#08121a; --panel:#0b1620; --muted:#9aa6b2;
+      --accent:#ff8a5f; --accent-2:#ffbf87; color:#e6eef6;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; padding:28px; direction:rtl; font-family:"Vazirmatn", Tahoma, Arial, sans-serif;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      background:
+        radial-gradient(800px 220px at 8% 12%, rgba(245,194,122,0.05), transparent 12%),
+        radial-gradient(600px 220px at 92% 88%, rgba(255,120,60,0.02), transparent 10%),
+        linear-gradient(180deg,var(--bg-1), var(--bg-2));
+      display:flex; justify-content:center;
+    }
+    .app{ width:min(1200px,96%); margin-bottom:64px; }
+    header.app-header{
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      padding:14px 18px; border-radius:14px; color:#fff; box-shadow:var(--shadow-lg);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand .wordmark{ font-weight:900; font-size:1.2rem; letter-spacing:1px; text-transform:none }
+    .header-actions{ display:flex; gap:8px; align-items:center; }
+    .theme-toggle{ padding:8px 10px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.12); color:white; font-weight:800; cursor:pointer }
+    .layout{ display:grid; grid-template-columns:260px 1fr; gap:18px; margin-top:18px; align-items:start; }
+    nav.sidebar{
+      background: var(--panel); border-radius:var(--radius-lg); padding:14px; box-shadow:var(--shadow-sm);
+      border:1px solid rgba(0,0,0,0.03); position:sticky; top:24px; height:fit-content;
+    }
+    .nav-list{ display:flex; flex-direction:column; gap:10px; }
+    .nav-item{
+      display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; cursor:pointer;
+      font-weight:900; color:var(--muted); transition:all var(--transition);
+    }
+    .nav-item:hover{ transform: translateX(-4px) }
+    .nav-item.active{ background: linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; transform: translateX(-6px) }
+    main.content{ min-height:460px; }
+    .card{ background:var(--panel); border-radius:14px; padding:16px; box-shadow:var(--shadow-sm); border:1px solid rgba(0,0,0,0.03); margin-bottom:14px; transition: transform var(--transition) }
+    .section-title{ font-size:1.06rem; margin:0 0 8px 0; font-weight:900 }
+    .muted{ color:var(--muted); font-weight:800 }
+    .field-card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,248,0.99));
+      border-radius:12px; padding:12px; border:1px solid rgba(0,0,0,0.04);
+      transition: transform 220ms ease, box-shadow 220ms ease;
+      box-shadow: 0 8px 18px rgba(12,12,12,0.03);
+    }
+    .field-card:hover{ transform: translateY(-6px); box-shadow: 0 20px 40px rgba(12,12,12,0.06); }
+    .controls{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px; }
+    .controls .left{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    input[type="text"], input[type="number"], select, textarea{ padding:10px 12px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:transparent; font-weight:700; color:inherit; }
+    .search{ min-width:220px; }
+    form.grid{ display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:12px; align-items:start; }
+    label{ display:block; font-weight:900; margin-bottom:6px; color:var(--muted) }
+    .form-actions{ grid-column:1/-1; display:flex; gap:8px; align-items:center; margin-top:6px }
+    table{ width:100%; border-collapse:collapse; font-weight:800; margin-top:10px; }
+    thead th{ padding:12px 8px; background:linear-gradient(90deg,#fff8f6,#fffaf8); color:var(--muted) }
+    th,td{ padding:10px 8px; text-align:center; border-bottom:1px solid rgba(0,0,0,0.04); vertical-align:middle }
+    .thumb{ width:86px; height:56px; object-fit:cover; border-radius:8px; border:1px solid rgba(0,0,0,0.04) }
+    .small-btn{ padding:7px 8px; border-radius:8px; border:1px solid rgba(0,0,0,0.06); font-weight:900; cursor:pointer }
+    .order-card{ display:flex; gap:12px; align-items:flex-start; border-radius:12px; padding:12px; border:1px solid rgba(0,0,0,0.04); margin-bottom:12px; background:linear-gradient(180deg,#fff,#fffaf6); }
+    .order-meta{ font-weight:800; color:var(--muted); font-size:0.95rem }
+    .stats{ display:flex; gap:12px; margin-top:12px; }
+    .stat{ flex:1; padding:12px; border-radius:10px; text-align:center; background:linear-gradient(180deg, rgba(255,255,255,0.95), transparent); border:1px solid rgba(0,0,0,0.03); font-weight:900 }
+    .toast{ position:fixed; left:18px; bottom:18px; padding:10px 12px; background:#111827; color:#fff; border-radius:8px; opacity:0; transform:translateY(8px); transition:all .22s }
+    .toast.show{ opacity:1; transform:translateY(0) }
+    .fade-in{ animation: fadeIn .36s ease both; }
+    @keyframes fadeIn{ from{ opacity:0; transform: translateY(8px)} to{ opacity:1; transform:none } }
+    @media (max-width:980px){
+      .layout{ grid-template-columns:1fr; }
+      nav.sidebar{ position:relative; top:0; display:flex; gap:8px; overflow:auto; padding:10px }
+      .nav-list{ flex-direction:row }
+      .nav-item{ flex:1; justify-content:center; white-space:nowrap }
+      header.app-header{ flex-direction:column; align-items:flex-start; gap:12px }
+      table, thead, tbody, th, td, tr { display:block; width:100% }
+      thead { display:none }
+      tr { display:flex; gap:8px; padding:8px 0; border-bottom:1px solid rgba(0,0,0,0.04) }
+      td { display:flex; align-items:center; gap:8px }
+      td:nth-child(1){ flex:2 }
+      td:nth-child(2), td:nth-child(5){ flex:1 }
+      td:nth-child(3){ flex:1 }
+      td:nth-child(4){ flex:3 }
+      td:nth-child(6){ flex:1; justify-content:flex-end }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <!-- متن هدر: تنها "shayan878" (بدون لوگوی SVG) -->
+        <div class="wordmark">shayan878</div>
+      </div>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle">حالت تاریک</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar card" aria-label="ناوبری">
+        <div class="nav-list">
+          <div class="nav-item active" data-section="productsSection">محصولات</div>
+          <div class="nav-item" data-section="ordersSection">سفارشات</div>
+          <div class="nav-item" data-section="settingsSection">تنظیمات درباره ما</div>
+        </div>
+      </nav>
+
+      <main class="content">
+        <!-- PRODUCTS -->
+        <section id="productsSection" class="card fade-in">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px">
+            <div>
+              <h2 class="section-title">محصولات</h2>
+              <div class="muted">افزودن، ویرایش، آپلود تصویر و مدیریت دسته‌ها</div>
+            </div>
+            <div class="muted">آیتم‌ها: <span id="prodCount">0</span></div>
+          </div>
+
+          <div class="controls">
+            <div class="left">
+              <input id="searchInput" class="search" type="text" placeholder="جستجو در نام یا توضیحات...">
+              <select id="filterCategory"><option value="">همه دسته‌ها</option></select>
+              <select id="sortBy">
+                <option value="new">جدیدترین</option>
+                <option value="priceAsc">قیمت: کم → زیاد</option>
+                <option value="priceDesc">قیمت: زیاد → کم</option>
+                <option value="name">نام (الف→ی)</option>
+              </select>
+            </div>
+            <div><!-- intentionally empty --></div>
+          </div>
+
+          <form id="productForm" class="grid" onsubmit="return false;">
+            <input type="hidden" id="editProductId" value="">
+            <div class="field-card">
+              <label for="productName">نام غذا</label>
+              <input id="productName" type="text" placeholder="مثلاً  برگر" required>
+            </div>
+
+            <div class="field-card">
+              <label for="productCategory">دسته‌بندی</label>
+              <input id="productCategory" type="text" placeholder="مثلاً برگر / پیش‌غذا" required>
+            </div>
+
+            <div class="field-card">
+              <label for="productPrice">قیمت (تومان)</label>
+              <input id="productPrice" type="number" min="0" placeholder="120000" required>
+            </div>
+
+            <div class="field-card">
+              <label for="productImageUrl">آدرس تصویر (URL)</label>
+              <input id="productImageUrl" type="text" placeholder="https://...">
+            </div>
+
+            <div class="field-card">
+              <label for="productImageFile">آپلود از گالری</label>
+              <input id="productImageFile" type="file" accept="image/*">
+            </div>
+
+            <div class="field-card" style="grid-column:1/-1">
+              <label for="productDesc">توضیحات</label>
+              <textarea id="productDesc" placeholder="توضیح کوتاه درباره محصول"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button class="small-btn" id="resetProduct">بازنشانی</button>
+              <button class="btn" id="saveProduct" style="background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff">افزودن / ذخیره</button>
+            </div>
+          </form>
+
+          <div class="card" style="margin-top:12px; overflow:auto">
+            <table id="productsTable">
+              <thead>
+                <tr><th>نام</th><th>دسته</th><th>تصویر</th><th>توضیح</th><th>قیمت</th><th>عملیات</th></tr>
+              </thead>
+              <tbody id="productsTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="stats">
+            <div class="stat">تعداد: <div id="statCount" style="font-size:1.2rem; font-weight:900; margin-top:6px">0</div></div>
+            <div class="stat">مجموع قیمت‌ها: <div id="statSum" style="font-size:1.2rem; font-weight:900; margin-top:6px">0</div></div>
+            <div class="stat">سفارش‌ها: <div id="statOrders" style="font-size:1.2rem; font-weight:900; margin-top:6px">0</div></div>
+          </div>
+        </section>
+
+        <!-- ORDERS -->
+        <section id="ordersSection" class="card fade-in" style="display:none">
+          <h2 class="section-title">سفارشات</h2>
+          <div class="muted" style="margin-bottom:8px">سفارش‌هایی که از پنل مشتری ثبت شوند در اینجا نمایش داده می‌شوند.</div>
+          <div id="ordersList"></div>
+        </section>
+
+        <!-- SETTINGS (about text editable) -->
+        <section id="settingsSection" class="card fade-in" style="display:none">
+          <h2 class="section-title">تنظیمات درباره ما</h2>
+          <div class="muted" style="margin-bottom:8px">متنی که در پنل مشتری نمایش داده خواهد شد</div>
+
+          <div class="settings-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; align-items:end">
+            <div class="field-card" style="grid-column:1/-1">
+              <label for="aboutText">متن درباره ما (مشتری این متن را می‌بیند)</label>
+              <textarea id="aboutText" placeholder="shayan878.."></textarea>
+            </div>
+
+            <div style="grid-column:1/-1; display:flex; gap:8px; align-items:center">
+              <button class="small-btn" id="resetSettings">بازنشانی</button>
+              <button class="btn" id="saveSettings" style="background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff">ذخیره تنظیمات</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* Keys & state */
+    const KEY_PRODUCTS = 'zood_products_unified';
+    const KEY_ORDERS = 'zood_orders_unified';
+    const KEY_SETTINGS = 'zood_settings_unified';
+
+    let products = JSON.parse(localStorage.getItem(KEY_PRODUCTS) || '[]');
+    let orders = JSON.parse(localStorage.getItem(KEY_ORDERS) || '[]');
+    let settings = JSON.parse(localStorage.getItem(KEY_SETTINGS) || '{}');
+    let uploadedImageBase64 = null;
+
+    /* Elements */
+    const navItems = document.querySelectorAll('.nav-item');
+    const productsSection = document.getElementById('productsSection');
+    const ordersSection = document.getElementById('ordersSection');
+    const settingsSection = document.getElementById('settingsSection');
+
+    const prodCountEl = document.getElementById('prodCount');
+    const productsTbody = document.getElementById('productsTbody');
+
+    const searchInput = document.getElementById('searchInput');
+    const filterCategory = document.getElementById('filterCategory');
+    const sortBy = document.getElementById('sortBy');
+
+    const productForm = document.getElementById('productForm');
+    const editProductId = document.getElementById('editProductId');
+    const productName = document.getElementById('productName');
+    const productCategory = document.getElementById('productCategory');
+    const productPrice = document.getElementById('productPrice');
+    const productImageUrl = document.getElementById('productImageUrl');
+    const productImageFile = document.getElementById('productImageFile');
+    const productDesc = document.getElementById('productDesc');
+    const resetProductBtn = document.getElementById('resetProduct');
+    const saveProductBtn = document.getElementById('saveProduct');
+
+    const ordersListEl = document.getElementById('ordersList');
+
+    const aboutText = document.getElementById('aboutText');
+    const saveSettingsBtn = document.getElementById('saveSettings');
+    const resetSettingsBtn = document.getElementById('resetSettings');
+
+    const themeToggle = document.getElementById('themeToggle');
+    const toastEl = document.getElementById('toast');
+
+    /* Navigation */
+    navItems.forEach(n=>{
+      n.addEventListener('click', ()=>{
+        navItems.forEach(i=>i.classList.remove('active'));
+        n.classList.add('active');
+        const sec = n.getAttribute('data-section');
+        productsSection.style.display = sec === 'productsSection' ? 'block' : 'none';
+        ordersSection.style.display = sec === 'ordersSection' ? 'block' : 'none';
+        settingsSection.style.display = sec === 'settingsSection' ? 'block' : 'none';
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+    });
+
+    /* Utilities */
+    function toast(msg, t=2100){
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(()=> toastEl.classList.remove('show'), t);
+    }
+    function saveAll(){
+      localStorage.setItem(KEY_PRODUCTS, JSON.stringify(products));
+      localStorage.setItem(KEY_ORDERS, JSON.stringify(orders));
+      localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+    }
+    function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function debounce(fn, delay=220){ let t; return (...a)=>{ clearTimeout(t); t = setTimeout(()=> fn(...a), delay); }; }
+
+    /* Image upload base64 */
+    productImageFile.addEventListener('change', e=>{
+      const f = e.target.files[0];
+      if(!f){ uploadedImageBase64 = null; return; }
+      const r = new FileReader();
+      r.onload = ()=> uploadedImageBase64 = r.result;
+      r.readAsDataURL(f);
+    });
+
+    /* Render products */
+    function renderProducts(){
+      const cats = Array.from(new Set(products.map(p=>p.category).filter(Boolean)));
+      filterCategory.innerHTML = '<option value="">همه دسته‌ها</option>' + cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      let data = [...products];
+      const q = (searchInput.value||'').trim().toLowerCase();
+      if(q) data = data.filter(d => (d.name + ' ' + (d.description||'')).toLowerCase().includes(q));
+      const fl = filterCategory.value; if(fl) data = data.filter(d => d.category === fl);
+      const sort = sortBy.value;
+      if(sort === 'priceAsc') data.sort((a,b)=>a.price-b.price);
+      else if(sort === 'priceDesc') data.sort((a,b)=>b.price-a.price);
+      else if(sort === 'name') data.sort((a,b)=> a.name.localeCompare(b.name));
+      else data.sort((a,b)=> b.id - a.id);
+
+      productsTbody.innerHTML = '';
+      if(data.length === 0){
+        productsTbody.innerHTML = '<tr><td colspan="6" style="color:#999; padding:14px">منویی ثبت نشده است</td></tr>';
+      } else {
+        data.forEach((p, idx)=>{
+          const tr = document.createElement('tr');
+          tr.style.animation = `fadeIn .28s ease ${idx*22}ms`;
+          tr.innerHTML = `
+            <td>${escapeHtml(p.name)}</td>
+            <td>${escapeHtml(p.category)}</td>
+            <td><img class="thumb" src="${p.image || 'https://via.placeholder.com/160x100?text=ZOOD'}" alt=""></td>
+            <td style="max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${escapeHtml(p.description||'-')}</td>
+            <td>${Number(p.price).toLocaleString()}</td>
+            <td class="actions">
+              <button class="small-btn" onclick="editProduct(${p.id})">ویرایش</button>
+              <button class="small-btn" onclick="deleteProduct(${p.id})" style="background:${'#ffefef'}">حذف</button>
+            </td>
+          `;
+          productsTbody.appendChild(tr);
+        });
+      }
+
+      prodCountEl.textContent = products.length;
+      document.getElementById('statCount').textContent = products.length;
+      document.getElementById('statSum').textContent = products.reduce((s,p)=>s + Number(p.price||0),0).toLocaleString();
+      document.getElementById('statOrders').textContent = orders.length;
+      saveAll();
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `@keyframes fadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }`;
+    document.head.appendChild(style);
+
+    /* Product CRUD */
+    function resetProductForm(){
+      editProductId.value = '';
+      productName.value = '';
+      productCategory.value = '';
+      productPrice.value = '';
+      productImageUrl.value = '';
+      productImageFile.value = '';
+      productDesc.value = '';
+      uploadedImageBase64 = null;
+    }
+    resetProductBtn.addEventListener('click', (e)=>{ e.preventDefault(); resetProductForm(); });
+
+    window.editProduct = function(id){
+      const p = products.find(x=>x.id==id); if(!p) return;
+      editProductId.value = p.id;
+      productName.value = p.name;
+      productCategory.value = p.category;
+      productPrice.value = p.price;
+      productImageUrl.value = p.image || '';
+      productDesc.value = p.description || '';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    window.deleteProduct = function(id){
+      if(!confirm('آیا از حذف این محصول مطمئن هستید؟')) return;
+      products = products.filter(x=>x.id!=id);
+      renderProducts();
+      toast('محصول حذف شد');
+    }
+
+    saveProductBtn.addEventListener('click', ()=>{
+      const name = productName.value.trim();
+      const category = productCategory.value.trim();
+      const price = Number(productPrice.value || 0);
+      const desc = productDesc.value.trim();
+      let image = productImageUrl.value.trim();
+
+      if(!name || !category || price <= 0){ toast('نام، دسته و قیمت را صحیح وارد کنید'); return; }
+      if(uploadedImageBase64) image = uploadedImageBase64;
+
+      const idv = editProductId.value;
+      if(idv){
+        const idx = products.findIndex(x=>x.id==idv);
+        if(idx !== -1){
+          products[idx] = {...products[idx], name, category, price, description: desc, image};
+          toast('محصول به‌روز شد');
+        }
+      } else {
+        const newItem = { id: Date.now(), name, category, price, description: desc, image };
+        products.unshift(newItem);
+        toast('محصول جدید اضافه شد');
+      }
+      resetProductForm();
+      renderProducts();
+    });
+
+    /* Orders */
+    function renderOrders(){
+      ordersListEl.innerHTML = '';
+      if(orders.length === 0){
+        ordersListEl.innerHTML = '<div class="muted">هنوز سفارشی ثبت نشده است.</div>';
+        return;
+      }
+      orders.slice().reverse().forEach(o=>{
+        const div = document.createElement('div');
+        div.className = 'order-card fade-in';
+        div.innerHTML = `
+          <div style="flex:1">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div style="font-weight:900">${escapeHtml(o.customerName || 'مشتری')}</div>
+              <div class="muted">#${o.id}</div>
+            </div>
+            <div class="order-meta" style="margin-top:6px">تلفن: ${escapeHtml(o.phone || '-')} — زمان: ${new Date(o.createdAt).toLocaleString()}</div>
+            <div style="margin-top:8px; font-weight:900">آیتم‌ها:</div>
+            <ul style="margin:6px 0 0 0; padding-left:18px">
+              ${o.items.map(it=>`<li style="font-weight:800">${escapeHtml(it.name)} — ${Number(it.price).toLocaleString()} تومان × ${it.qty}</li>`).join('')}
+            </ul>
+            <div style="margin-top:8px; font-weight:900">مجموع: ${Number(o.total||0).toLocaleString()} تومان</div>
+          </div>
+          <div style="width:140px; display:flex; flex-direction:column; gap:8px; align-items:center">
+            <label style="display:flex; gap:8px; align-items:center; font-weight:900">
+              <input type="checkbox" ${o.done ? 'checked' : ''} onchange="toggleOrderDone(${o.id}, this.checked)" />
+              انجام شد
+            </label>
+            <button class="btn" style="background:var(--danger); color:#fff" onclick="deleteOrder(${o.id})">حذف</button>
+          </div>
+        `;
+        ordersListEl.appendChild(div);
+      });
+      saveAll();
+    }
+
+    window.toggleOrderDone = function(id, checked){
+      const idx = orders.findIndex(o=>o.id==id);
+      if(idx === -1) return;
+      orders[idx].done = !!checked;
+      renderOrders();
+      toast('وضعیت سفارش به‌روزرسانی شد');
+    };
+
+    window.deleteOrder = function(id){
+      if(!confirm('آیا سفارش حذف شود؟')) return;
+      orders = orders.filter(o=>o.id!=id);
+      renderOrders();
+      toast('سفارش حذف شد');
+    };
+
+    /* API for client panel (same origin) and persistence */
+    window.addOrderFromClient = function(order){
+      // order: { customerName, phone, items:[{id,name,price,qty}], total }
+      const o = {...order, id: Date.now(), done:false, createdAt: Date.now()};
+      orders.push(o);
+      // save to localStorage so data persists and triggers storage event in other tabs
+      localStorage.setItem(KEY_ORDERS, JSON.stringify(orders));
+      // update admin UI in this tab immediately
+      renderOrders();
+      toast('سفارش جدید ثبت شد');
+    };
+
+    /* Storage event: اگر سفارش/محصول/تنظیمات در تب دیگری اضافه شد، اینجا بروز می‌شود */
+    window.addEventListener('storage', (e)=>{
+      try {
+        if(e.key === KEY_ORDERS){
+          orders = JSON.parse(e.newValue || '[]');
+          renderOrders();
+        } else if(e.key === KEY_PRODUCTS){
+          products = JSON.parse(e.newValue || '[]');
+          renderProducts();
+        } else if(e.key === KEY_SETTINGS){
+          settings = JSON.parse(e.newValue || '{}');
+          loadSettings(); // updates aboutText field
+        }
+      } catch(err){
+        // ignore parse errors
+      }
+    });
+
+    /* Settings (about text) */
+    function loadSettings(){
+      settings = JSON.parse(localStorage.getItem(KEY_SETTINGS) || '{}');
+      aboutText.value = settings.about || '';
+    }
+    saveSettingsBtn.addEventListener('click', ()=>{
+      settings.about = aboutText.value.trim();
+      localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+      toast('تنظیمات درباره ما ذخیره شد');
+    });
+    resetSettingsBtn.addEventListener('click', ()=>{
+      if(!confirm('بازنشانی تنظیمات؟')) return;
+      localStorage.removeItem(KEY_SETTINGS);
+      loadSettings();
+      toast('تنظیمات بازنشانی شد');
+    });
+
+    /* Theme toggle */
+    themeToggle.addEventListener('click', ()=>{
+      const cur = document.documentElement.getAttribute('data-theme');
+      if(cur === 'dark'){ document.documentElement.removeAttribute('data-theme'); themeToggle.textContent='حالت تاریک'; }
+      else { document.documentElement.setAttribute('data-theme','dark'); themeToggle.textContent='حالت روشن'; }
+    });
+
+    /* Init: نبايد محصول دمویی اضافه شود (طبق خواستهٔ شما) */
+    // اگر می‌خواهی محصولات آزمایشی داشته باشی، دستی اضافه کن از فرم.
+
+    /* Search debounce & init render */
+    const doRenderProducts = debounce(renderProducts, 180);
+    searchInput.addEventListener('input', doRenderProducts);
+    filterCategory.addEventListener('input', doRenderProducts);
+    sortBy.addEventListener('input', doRenderProducts);
+
+    // initial render
+    renderProducts();
+    renderOrders();
+    loadSettings();
+
+    /* Accessibility: Enter to submit */
+    document.querySelectorAll('#productForm input').forEach(inp=>{
+      inp.addEventListener('keydown', e=>{
+        if(e.key === 'Enter'){ e.preventDefault(); saveProductBtn.click(); }
+      });
+    });
+  </script>
+</body>
+</html>
